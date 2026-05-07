@@ -1,0 +1,253 @@
+//1. Contador Interactivo
+let cont = 0;
+document.getElementById('btn-sumar').addEventListener('click', () => { cont++; document.getElementById('cont-val').innerText = cont; });
+document.getElementById('btn-restar').addEventListener('click', () => { cont--; document.getElementById('cont-val').innerText = cont; });
+
+//2. Adivina el número
+let numero_adivinar = Math.floor(Math.random() * 100) + 1;
+let att = 5;
+document.getElementById('adv-btn').addEventListener('click', () => {
+    const num = parseInt(document.getElementById('adv-input').value);
+    att--;
+    document.getElementById('adv-intentos').innerText = att;
+    if(num === numero_adivinar) document.getElementById('adv-msg').innerText = "¡Ganaste!";
+    else if(att === 0) document.getElementById('adv-msg').innerText = `Perdiste, era ${numero_adivinar}`;
+    else document.getElementById('adv-msg').innerText = num > numero_adivinar ? "Muy alto" : "Muy bajo";
+});
+
+//3. Pieda, papel o tijera
+function jugarPPT(op) {
+    const choices = ['piedra', 'papel', 'tijera'];
+    const pc = choices[Math.floor(Math.random() * 3)];
+    let res = "";
+    if(op === pc) res = "Empate";
+    else if((op==='piedra'&&pc==='tijera')||(op==='papel'&&pc==='piedra')||(op==='tijera'&&pc==='papel')) res = "Ganaste! Felicidades :) ";
+    else res = "Perdiste";
+    document.getElementById('ppt-resultado').innerText = `Tú: ${op} vs PC: ${pc}. ¡${res}!`;
+}
+
+//4. Juego de Reacción
+let startTime, timer;
+const box = document.getElementById('reaccion-box');
+box.addEventListener('click', () => {
+    if(box.classList.contains('green')) {
+        let reactionTime = Date.now() - startTime;
+        document.getElementById('reaccion-ms').innerText = `Tiempo: ${reactionTime} ms`;
+        box.classList.remove('green');
+        box.innerText = "Espera...";
+    } else {
+        clearTimeout(timer);
+        box.innerText = "¡Espera al verde!";
+        setTimeout(() => { box.innerText = "Haz clic aquí"; iniciarReaccion(); }, 2000);
+    }
+});
+function iniciarReaccion() {
+    timer = setTimeout(() => {
+        box.classList.add('green');
+        box.innerText = "¡YA!";
+        startTime = Date.now();
+    }, Math.random() * 3000 + 2000);
+}
+iniciarReaccion();
+
+//5.Trivia de 5 preguntas
+const preguntasTrivia = [
+    {p: "¿Cuál es el lenguaje de marcado para la web?", o: ["HTML", "Python", "Java", "C++"], r: 0},
+    {p: "¿Qué planeta es conocido como el planeta rojo?", o: ["Venus", "Marte", "Júpiter", "Saturno"], r: 1},
+    {p: "¿Capital de Francia?", o: ["Roma", "Madrid", "París", "Londres"], r: 2},
+    {p: "¿Cuál es la mejor Universidad de regiones?", o: ["U. de Chile", "UTALCA", "PUC", "USACH"], r: 1},
+    {p: "¿Cuál es el símbolo químico del oro?", o: ["Ag", "Fe", "Au", "Pb"], r: 2}
+];
+let triviaIdx = 0;
+let triviaPuntos = 0;
+
+function cargarTrivia() {
+    const contenedor = document.getElementById('trivia-container');
+    const resultado = document.getElementById('trivia-resultado');
+    
+    if (triviaIdx >= preguntasTrivia.length) {
+        contenedor.innerHTML = `<h4 class="text-success">¡Trivia terminada!</h4>`;
+        resultado.innerHTML = `<h5>Tu puntaje final es: <strong>${triviaPuntos} / ${preguntasTrivia.length}</strong></h5>`;
+        return;
+    }
+
+    let q = preguntasTrivia[triviaIdx];
+    document.getElementById('trivia-pregunta').innerText = q.p;
+    const ops = document.getElementById('trivia-opciones');
+    ops.innerHTML = "";
+
+    q.o.forEach((opcion, i) => {
+        let btn = document.createElement('button');
+        btn.innerText = opcion;
+        btn.className = "btn btn-outline-primary mb-2";
+        btn.onclick = () => {
+            if (i === q.r) triviaPuntos++; //Validación y acumulación
+            triviaIdx++;
+            cargarTrivia(); //Avance automático 
+        };
+        ops.appendChild(btn);
+    });
+}
+cargarTrivia();
+
+//6. Juego de Reflejos
+let puntosReflejos = 0;
+function iniciarReflejos() {
+    const obj = document.getElementById('reflejos-objetivo');
+    obj.style.display = "block";
+    obj.style.top = Math.random() * 250 + "px";
+    obj.style.left = Math.random() * 250 + "px";
+    obj.onclick = () => {
+        puntosReflejos++;
+        document.getElementById('reflejos-puntos').innerText = puntosReflejos;
+        iniciarReflejos();
+    };
+}
+
+//7. Preguntas Rápidas con temporizador
+const preguntasTemp = [
+    { p: "¿Cuánto es 5 + 5?", r: "10" },
+    { p: "¿Cuántos huesos tiene el cuerpo humano adulto?", r: "206" },
+    { p: "¿Cuántos países existen en el mundo aproximadamente?", r: "195" },
+    { p: "¿Cuántos minutos tiene una hora?", r: "60" },
+    { p: "¿Cuántos días tiene un año bisiesto?", r: "366" }
+];
+
+let tempIdx = 0;
+let tTime = 10;
+let tInterval;
+
+function iniciarTemp() {
+    if (tempIdx >= preguntasTemp.length) {
+        clearInterval(tInterval);
+        document.getElementById('temp-area').innerHTML = "<h4>¡Desafío completado!</h4>";
+        return;
+    }
+
+    //Configuración de la pregunta 
+    document.getElementById('temp-pregunta').innerText = preguntasTemp[tempIdx].p;
+    document.getElementById('temp-input').value = "";
+    document.getElementById('temp-input').focus();
+    tTime = 10; //reiniciar temporizador por pregunta 
+    
+    clearInterval(tInterval); //limpiar intervalos previos
+    tInterval = setInterval(() => {
+        tTime--;
+        document.getElementById('temp-reloj').innerText = tTime;
+        
+        if (tTime <= 0) {
+            verificarRespuestaTemp(); //ahora se valida automáticamente al acabar el tiempo
+        }
+    }, 1000);
+}
+
+function verificarRespuestaTemp() {
+    const rUser = document.getElementById('temp-input').value.trim();
+    const rCorrecta = preguntasTemp[tempIdx].r;
+
+    if (rUser === rCorrecta) {
+        alert("¡Correcto!");
+    } else {
+        alert("Incorrecto o tiempo agotado. La respuesta era " + rCorrecta);
+    }
+
+    tempIdx++; //se avanza a la siguiente pregunta 
+    iniciarTemp();
+}
+
+//8.TIC TAC TOE
+let tablero = Array(9).fill(null);
+let turno = 'X';
+let juegoActivo = true;
+
+function marcarTicTac(i) {
+    // Si la celda ya tiene dueño o el juego terminó, salimos de la función
+    if (tablero[i] || !juegoActivo) return;
+
+    //Registro de jugada en el arreglo
+    tablero[i] = turno;
+    
+    //Manipulación del DOM para mostrar la jugada
+    const celda = document.querySelectorAll('#tictac .tictac-grid div')[i];
+    celda.innerText = turno;
+    celda.style.color = (turno === 'X') ? '#0d6efd' : '#dc3545'; //se aplica estética Bootstrap
+
+    //y ahora se verificación el estado 
+    verificarEstadoJuego();
+}
+
+function verificarEstadoJuego() {
+    //Combinaciones ganadoras (índices del arreglo)
+    const combos = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8], // Horizontales
+        [0, 3, 6], [1, 4, 7], [2, 5, 8], // Verticales
+        [0, 4, 8], [2, 4, 6]             // Diagonales
+    ];
+
+    let ganadorEncontrado = false;
+
+    //revisar cada combinación
+    for (let combo of combos) {
+        const [a, b, c] = combo;
+        if (tablero[a] && tablero[a] === tablero[b] && tablero[a] === tablero[c]) {
+            ganadorEncontrado = true;
+            juegoActivo = false;
+            alert(`¡Ganador: Jugador ${tablero[a]}!`);
+            return; //salir para no detectar empate si alguien ganó en el último movimiento
+        }
+    }
+
+    //Para detección de empate 
+    //si no hay nulos en el tablero y nadie ganó, es empate
+    if (!tablero.includes(null)) {
+        juegoActivo = false;
+        alert("¡Es un empate!");
+    }
+
+    //Turnos alternados
+    if (juegoActivo) {
+        turno = (turno === 'X') ? 'O' : 'X';
+    }
+}
+
+function reiniciarTicTac() {
+    tablero.fill(null);
+    turno = 'X';
+    juegoActivo = true;
+    //limpiar todas las celdas visualmente
+    document.querySelectorAll('#tictac .tictac-grid div').forEach(div => {
+        div.innerText = "";
+    });
+}
+
+//9. Snake (Básico)
+function iniciarSnake() {
+    const canvas = document.getElementById('snakeCanvas'), ctx = canvas.getContext('2d');
+    let snake = [{x:10, y:10}], dir = {x:0, y:0}, food = {x:5, y:5};
+    document.onkeydown = e => {
+        if(e.key === 'ArrowUp') dir = {x:0, y:-1};
+        if(e.key === 'ArrowDown') dir = {x:0, y:1};
+        if(e.key === 'ArrowLeft') dir = {x:-1, y:0};
+        if(e.key === 'ArrowRight') dir = {x:1, y:0};
+    };
+    setInterval(() => {
+        let head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+        snake.unshift(head);
+        if(head.x === food.x && head.y === food.y) food = {x: Math.floor(Math.random()*20), y: Math.floor(Math.random()*20)};
+        else snake.pop();
+        ctx.clearRect(0,0,300,300);
+        ctx.fillStyle="green"; snake.forEach(s => ctx.fillRect(s.x*15, s.y*15, 14, 14));
+        ctx.fillStyle="red"; ctx.fillRect(food.x*15, food.y*15, 14, 14);
+    }, 150);
+}
+
+//10.Whack-a-mole
+let whackScore = 0, activeMole;
+function hitMole(i) { if(i === activeMole) { whackScore++; document.getElementById('whack-score').innerText = whackScore; } }
+function iniciarWhack() {
+    setInterval(() => {
+        document.querySelectorAll('.whack-hole').forEach(h => h.classList.remove('mole-active'));
+        activeMole = Math.floor(Math.random() * 3);
+        document.getElementById(`mole${activeMole}`).classList.add('mole-active');
+    }, 1000);
+}
