@@ -1,0 +1,53 @@
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: #b3d5ee; 
+    color: #333;
+    font-family: 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Títulos de las secciones */
+h2 {
+    color: #2c3e50;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 30px;
+}
+
+.btn {
+    border-radius: 50px !important; /*botones ovalados*/
+    padding: 10px 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px); /* para el boton */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+.game-section {
+    min-height: 60vh;
+    text-align: center;
+}
+
+#reaccion-box.green {
+    background-color: #28a745 !important;
+}
+
+.mole-active {
+    background-color: #8b4513 !important; /* Color del topo */
+}
+
+.tictac-grid div {
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    transition: background 0.2s;
+}
+
+.tictac-grid div:hover {
+    background-color: #e9ecef;
+}
+
